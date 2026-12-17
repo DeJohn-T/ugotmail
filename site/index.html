@@ -1,11 +1,12 @@
 <!DOCTYPE html>
-<html lang="en" data-look="manila">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>You Got Mail</title>
+<meta name="theme-color" content="#2a1c18">
 <meta name="description" content="An inbox cleaner. Claude reads your mail 75 at a time, says what's junk and why, and nothing moves until you say so.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23e7d2a6%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23b3392a%22%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%232a1c18%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23e9a548%22%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,26 +17,22 @@
   --pad: clamp(22px, 6vw, 72px);
   --ease: cubic-bezier(.2, .7, .1, 1);
 }
-/* Three looks while Deej picks one. The other two go once he does. */
-html[data-look="manila"] { --bg: #e7d2a6; --bg-2: #d9bd86; --ink: #2a1f15; --soft: rgba(42,31,21,.62); --faint: rgba(42,31,21,.2); --accent: #b3392a; color-scheme: light; }
-html[data-look="night"]  { --bg: #2a1c18; --bg-2: #3a2620; --ink: #f2e6d3; --soft: rgba(242,230,211,.62); --faint: rgba(242,230,211,.18); --accent: #e9a548; color-scheme: dark; }
-html[data-look="airmail"]{ --bg: #f2ede4; --bg-2: #e6dfd2; --ink: #1d2b55; --soft: rgba(29,43,85,.62); --faint: rgba(29,43,85,.18); --accent: #c7322e; color-scheme: light; }
+/* Night: picked by Deej, Dec 16 2026 (manila and airmail were the other two) */
+:root { --bg: #2a1c18; --bg-2: #3a2620; --ink: #f2e6d3; --soft: rgba(242,230,211,.62); --faint: rgba(242,230,211,.18); --accent: #e9a548; color-scheme: dark; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { background: var(--bg); transition: background .8s var(--ease); }
+html { background: var(--bg); }
 body {
   min-height: 100vh; min-height: 100svh;
   font: 400 16px/1.5 var(--text); color: var(--ink);
   background: radial-gradient(120% 80% at 80% 0%, var(--bg-2), transparent 60%), var(--bg);
-  transition: color .8s var(--ease);
   -webkit-font-smoothing: antialiased; overflow-x: hidden;
 }
 /* paper grain, so the color never reads as a flat screen */
 body::after {
-  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .22; mix-blend-mode: multiply;
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .08; mix-blend-mode: screen;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-html[data-look="night"] body::after { mix-blend-mode: screen; opacity: .08; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 a { color: inherit; }
@@ -59,7 +56,7 @@ section { padding: 0 var(--pad); }
 
 /* 1. Opening */
 .intro { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
-  padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: max(88px, calc(env(safe-area-inset-bottom) + 64px)); }
+  padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: max(40px, env(safe-area-inset-bottom)); }
 .title { font: 560 clamp(78px, 21vw, 236px)/.84 var(--display); font-variation-settings: "opsz" 144, "SOFT" 60; letter-spacing: -.012em; margin-bottom: 30px; }
 .title span { display: block; }
 .title em { font-style: italic; font-weight: 420; color: var(--accent); }
@@ -139,12 +136,6 @@ body.done .run { min-height: 0; }
 .how summary::after { content: " +"; color: var(--accent); }
 .how details[open] summary::after { content: " \2212"; }
 .how pre { margin-top: 14px; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; color: var(--soft); max-width: 70ch; }
-
-/* look picker, bottom left, goes away once one is picked */
-.looks { position: fixed; left: var(--pad); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 6; font-size: 12px; display: flex; gap: 12px; align-items: baseline;
-  background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; transition: background .8s var(--ease), color .8s var(--ease); }
-.looks button { font-size: 12px; color: var(--bg); opacity: .6; }
-.looks button[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-underline-offset: .25em; }
 
 @media (max-width: 640px) {
   .drift-col { right: auto; left: var(--pad); text-align: left; width: 120vw; font-size: 14px; }
@@ -227,11 +218,6 @@ body.done .run { min-height: 0; }
   </section>
 </main>
 
-<nav class="looks" id="looks" aria-label="Try a look">look
-  <button data-look="manila">manila</button>
-  <button data-look="night">night</button>
-  <button data-look="airmail">airmail</button>
-</nav>
 
 <script>
 const $ = (s) => document.querySelector(s);
@@ -240,15 +226,6 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const nameOf = (sender) => (sender || "").replace(/\s*<[^>]*>\s*$/, "").trim() || sender || "(no sender)";
 const keyOf = (e) => `${e.folder}:${e.uid}`;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
-// ── looks ──────────────────────────────────────────────────────────────
-const setLook = (look) => {
-  document.documentElement.dataset.look = look;
-  document.querySelectorAll(".looks button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.look === look));
-  try { localStorage.setItem("ygm-look", look); } catch {}
-};
-document.querySelectorAll(".looks button").forEach((b) => b.addEventListener("click", () => setLook(b.dataset.look)));
-setLook((() => { try { return localStorage.getItem("ygm-look"); } catch { return null; } })() || "manila");
 
 // ── state ──────────────────────────────────────────────────────────────
 let mail = [];          // every email with its answer: {uid, folder, sender, subject, date, action, reason, kind?}
