@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-font="mix">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%231c0708%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23ff4b3e%22%3EM%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --display: "Instrument Serif", Georgia, serif;
@@ -20,11 +20,9 @@
   --bg: #1c0708; --ink: #fbf3ee; --soft: rgba(251,243,238,.7); --faint: rgba(251,243,238,.22); --accent: #ff4b3e; color-scheme: dark;
   /* the title, per font */
   --title-size: clamp(98px, 27vw, 300px); --title-lh: .8; --title-w: 400; --title-track: 0em;
-  --head-w: 400; --head-style: italic; --count-w: 400;
+  --head-w: 400; --head-style: italic; --count-w: 400; --mail-style: italic;
 }
-/* Fonts to try. Picked on the page with ?try in the address. Drop the two that lose. */
-html[data-font="sans"] { --display: "Archivo", "Helvetica Neue", Arial, sans-serif; --title-size: clamp(66px, 17.5vw, 210px); --title-lh: .88; --title-w: 800; --title-track: .01em; --head-w: 600; --head-style: normal; --count-w: 700; }
-html[data-font="sans"] .title, html[data-font="sans"] .count { font-stretch: 112%; }
+/* Font: sans + serif (Deej, Dec 16 night), with serif still one tap away on ?try while he decides. */
 html[data-font="mix"] .title .line:first-child { font: 600 .66em/1.02 var(--text); letter-spacing: 0; }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -74,7 +72,7 @@ section { padding: 0 var(--pad); }
   padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: max(40px, env(safe-area-inset-bottom)); }
 .title { font: var(--title-w) var(--title-size)/var(--title-lh) var(--display); letter-spacing: var(--title-track); margin-bottom: 28px; }
 .title span { display: block; }
-.title em { font-style: italic; color: var(--accent); }
+.title em { font-style: var(--mail-style); color: var(--accent); }
 .title .line { opacity: 0; transform: translateY(.18em); filter: blur(10px); animation: arrive 1.4s var(--ease) forwards; }
 .title .line + .line { animation-delay: .22s; }
 @keyframes arrive { to { opacity: 1; transform: none; filter: none; } }
@@ -156,11 +154,13 @@ body.done .run { min-height: 0; }
 .how details .small { margin-top: 14px; }
 .how pre { margin-top: 14px; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; color: var(--soft); max-width: 70ch; }
 
-.try { position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); right: 12px; display: flex; align-items: center; gap: 2px; padding: 5px 5px 5px 13px;
+.try { position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; width: fit-content; max-width: calc(100% - 24px); margin-left: auto;
+  display: flex; align-items: center; gap: 2px; padding: 5px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
   border-radius: 99px; background: rgba(18,3,4,.6); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 13px; }
+.try::-webkit-scrollbar { display: none; }
 .try[hidden] { display: none; }
-.try span { color: var(--soft); margin-right: 4px; }
-.try button { padding: 6px 11px; border-radius: 99px; }
+.try span { color: var(--soft); margin: 0 4px 0 8px; flex: none; }
+.try button { padding: 6px 11px; border-radius: 99px; flex: none; white-space: nowrap; }
 .try button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 
 @media (max-width: 640px) {
@@ -181,7 +181,7 @@ body.done .run { min-height: 0; }
 <body>
 <div class="bg" aria-hidden="true"><video id="bgv" src="bg.mp4" poster="bg.jpg" autoplay muted loop playsinline preload="auto"></video></div>
 <div class="drift" aria-hidden="true"><div class="drift-col" id="drift"></div></div>
-<div class="try" id="try" hidden><span>font</span><button data-f="serif">serif</button><button data-f="sans">bold sans</button><button data-f="mix">sans + serif</button></div>
+<div class="try" id="try" hidden><span>font</span></div>
 
 <main>
   <section class="intro" id="intro">
@@ -487,18 +487,22 @@ addEventListener("resize", measureClear);
 // Past the opening, they dim the same way they do while it reads.
 new IntersectionObserver(([e]) => document.body.classList.toggle("past", e.intersectionRatio < .5), { threshold: [.5] }).observe($("#intro"));
 
-// ── trying fonts: ?try shows the picker, ?font=sans picks one ──────────
+// ── the font: sans + serif; ?try shows a switch to serif ──────────────
 const params = new URLSearchParams(location.search);
 function setFont(f) {
   document.documentElement.dataset.font = f;
   for (const b of document.querySelectorAll("#try button")) b.setAttribute("aria-pressed", String(b.dataset.f === f));
   try { localStorage.setItem("ygm-font", f); } catch {}
 }
+const FONTS = [["mix", "sans + serif"], ["serif", "serif"]];
+for (const [f, name] of FONTS) $("#try").insertAdjacentHTML("beforeend", `<button data-f="${f}">${name}</button>`);
 if (params.has("try") || params.has("font")) {
   let saved = null; try { saved = localStorage.getItem("ygm-font"); } catch {}
-  setFont(params.get("font") || saved || "serif");
+  const known = (f) => FONTS.some(([k]) => k === f) ? f : null;
+  setFont(known(params.get("font")) || known(saved) || "mix");
   $("#try").hidden = !params.has("try");
-  $("#try").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) setFont(b.dataset.f); });
+  $("#try").addEventListener("click", (ev) => { const b = ev.target.closest("button"); if (b) { setFont(b.dataset.f); measureClear(); } });
+  $("#try [aria-pressed=true]")?.scrollIntoView({ inline: "center", block: "nearest" });
 }
 
 const sampleReady = loadSample();
