@@ -2,7 +2,7 @@
 
 My inbox cleaner. I had 30,000 emails across 6 accounts, so I built something that has Claude read them 75 at a time and say keep or trash, and why. Nothing moves until I say so, and when it does, it goes to Trash, so I can still get it back.
 
-Built in 2025 as "iCloud Mail Cleaner". Rebuilt in 2026.
+First built by May 2026 as "iCloud Mail Cleaner". Rebuilt that December.
 
 ## Try it without an inbox
 
