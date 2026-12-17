@@ -1,5 +1,5 @@
 """
-iCloud Mail Cleaner
+You Got Mail (command line)
 Connects via IMAP, batches email headers to Claude for triage,
 then moves flagged emails to Trash. Dry-run by default.
 
@@ -219,9 +219,13 @@ def fetch_headers_for_folder(client, folder, progress=None, task=None):
     return emails
 
 
-def triage_batch(client: anthropic.Anthropic, emails: list[dict]) -> list[dict]:
-    """Ask Claude to triage a batch of emails. Returns list of {uid, folder, action, reason}."""
+TRIAGE_MODEL = "claude-haiku-5-5"
+TRIAGE_SYSTEM = "You are a helpful email triage assistant. Return only valid JSON."
 
+
+def build_triage_prompt(emails: list[dict], today: str | None = None) -> str:
+    """The exact words Claude gets for one batch. The demo inbox on the website is read with this same prompt."""
+    today = today or datetime.now(timezone.utc).date().isoformat()
     email_list = "\n".join(
         f"{i+1}. UID={e['uid']} | From: {e['sender']} | Subject: {e['subject']} | "
         f"Date: {e['date']} | Read: {e['is_read']} | Size: {e['size_kb']}KB | "
@@ -229,7 +233,7 @@ def triage_batch(client: anthropic.Anthropic, emails: list[dict]) -> list[dict]:
         for i, e in enumerate(emails)
     )
 
-    prompt = f"""You are triaging an inbox. For each email below, decide if it should be DELETED or KEPT.
+    return f"""You are triaging an inbox. For each email below, decide if it should be DELETED or KEPT.
 
 DELETE if it is:
 - A newsletter, promotional, or marketing email
@@ -245,7 +249,7 @@ KEEP if it is:
 - Job-related emails
 - Anything that seems genuinely important and personal
 
-Today's date is {datetime.now(timezone.utc).date().isoformat()}.
+Today's date is {today}.
 
 Return ONLY a JSON array, no other text. Each element:
 {{"uid": <number>, "action": "DELETE" or "KEEP", "reason": "<5 words max>"}}
@@ -254,40 +258,56 @@ Emails:
 {email_list}
 """
 
-    response = client.messages.create(
-        model="claude-haiku-4-5-20251001",
-        max_tokens=4096,
-        system="You are a helpful email triage assistant. Return only valid JSON.",
-        messages=[{"role": "user", "content": prompt}],
-    )
 
-    text = response.content[0].text.strip()
-    # strip markdown code fences if present
-    if text.startswith("```"):
+def parse_triage_reply(text: str, emails: list[dict]) -> list[dict]:
+    """Turn Claude's reply into one decision per email. Anything unclear is a KEEP, never a DELETE:
+    a garbled reply keeps the whole batch, a missing answer keeps that email, an odd action keeps it."""
+    text = (text or "").strip()
+    if text.startswith("```"):  # strip markdown code fences if present
         text = text.split("```")[1]
         if text.startswith("json"):
             text = text[4:]
     try:
         decisions = json.loads(text)
-    except json.JSONDecodeError:
-        # fallback: keep everything in this batch
+        if not isinstance(decisions, list):
+            raise ValueError("not a list")
+    except (json.JSONDecodeError, ValueError):
         decisions = [{"uid": e["uid"], "action": "KEEP", "reason": "parse error"} for e in emails]
 
-    uid_to_email = {e["uid"]: e for e in emails}
-    results = []
+    answered = {}
     for d in decisions:
-        uid = d.get("uid")
-        if uid in uid_to_email:
-            results.append({
-                "uid": uid,
-                "folder": uid_to_email[uid]["folder"],
-                "action": d.get("action", "KEEP"),
-                "reason": d.get("reason", ""),
-                "sender": uid_to_email[uid]["sender"],
-                "subject": uid_to_email[uid]["subject"],
-                "date": uid_to_email[uid]["date"],
-            })
+        if isinstance(d, dict) and d.get("uid") not in answered:
+            answered[d.get("uid")] = d
+
+    results = []
+    for e in emails:
+        d = answered.get(e["uid"])
+        action = "DELETE" if d and str(d.get("action", "")).upper() == "DELETE" else "KEEP"
+        reason = (d.get("reason") or "") if d else "no answer"
+        results.append({
+            "uid": e["uid"],
+            "folder": e["folder"],
+            "action": action,
+            "reason": reason,
+            "sender": e["sender"],
+            "subject": e["subject"],
+            "date": e["date"],
+        })
     return results
+
+
+def triage_batch(client: anthropic.Anthropic, emails: list[dict]) -> list[dict]:
+    """Ask Claude to triage a batch of emails. Returns one {uid, folder, action, reason, ...} per email."""
+    response = client.messages.create(
+        model=TRIAGE_MODEL,
+        max_tokens=16000,
+        system=TRIAGE_SYSTEM,
+        output_config={"effort": "low"},  # a sorting job, not a hard problem
+        messages=[{"role": "user", "content": build_triage_prompt(emails)}],
+    )
+    # Haiku 5.5 thinks first, so the answer is the text block, not always the first block.
+    text = "".join(b.text for b in response.content if b.type == "text")
+    return parse_triage_reply(text, emails)
 
 
 def find_trash_folder(client):
@@ -320,7 +340,7 @@ def move_to_trash(imap_client, decisions_by_folder, trash_folder, dry_run=True):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="iCloud Mail Cleaner powered by Claude")
+    parser = argparse.ArgumentParser(description="You Got Mail: an inbox cleaner powered by Claude")
     parser.add_argument("--delete", action="store_true", help="Actually move emails to trash (default is dry run)")
     parser.add_argument("--folder", default=None, help="Only process a specific folder (default: all)")
     parser.add_argument("--limit", type=int, default=None, help="Cap total emails fetched (for testing)")
@@ -337,14 +357,14 @@ def main():
         sys.exit(1)
 
     mode_label = "[bold red]LIVE DELETE[/bold red]" if args.delete else "[bold yellow]DRY RUN[/bold yellow]"
-    console.rule(f"iCloud Mail Cleaner — {mode_label}")
+    console.rule(f"You Got Mail: {mode_label}")
 
     console.print(f"Connecting to {ICLOUD_HOST}...")
     imap = connect(email_addr, app_password)
     claude = anthropic.Anthropic(api_key=api_key)
 
     folders = list_folders(imap)
-    # Skip sent/drafts/trash/junk — only clean actionable folders
+    # Skip sent, drafts, trash and junk: only clean folders worth cleaning
     skip_keywords = ["sent", "draft", "trash", "deleted", "junk", "spam", "archive"]
     if args.folder:
         target_folders = [f for f in folders if f.lower() == args.folder.lower()]
@@ -433,7 +453,7 @@ def main():
     to_keep = [d for d in all_decisions if d["action"] == "KEEP"]
 
     # Summary table
-    table = Table(title=f"Triage Results — {len(to_delete)} to delete, {len(to_keep)} to keep")
+    table = Table(title=f"Triage results: {len(to_delete)} to delete, {len(to_keep)} to keep")
     table.add_column("Action", style="bold", width=8)
     table.add_column("From", max_width=35)
     table.add_column("Subject", max_width=50)

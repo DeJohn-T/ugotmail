@@ -1,0 +1,60 @@
+# You Got Mail
+
+An inbox cleaner for iCloud Mail. Claude reads your mail 75 emails at a time, says keep or trash and why, and nothing moves until you say so. When it does move, it goes to Trash, so you can still get it back.
+
+Built in 2025 as "iCloud Mail Cleaner". Rebuilt in 2026.
+
+## Try it without an inbox
+
+`site/` is a page that runs anywhere, with no server and no key. It plays back a made-up inbox of 99 emails that Claude Haiku 5.5 read once, with the same rules the real tool uses. Every answer on it is Claude's own, mistakes included. Ten close calls are hidden in it on purpose, and you can flip any answer.
+
+```
+cd site && python3 -m http.server 5310
+```
+
+## Run it on your own inbox
+
+It runs on your computer. Your iCloud password never leaves it.
+
+1. Make an app password at appleid.apple.com, under Sign-In and Security, then App-Specific Passwords.
+2. Give it a way to reach Claude: `ant auth login`, or put `ANTHROPIC_API_KEY` in `.env` (copy `.env.example`).
+3. Install and start:
+
+```
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python web_app.py
+```
+
+4. Open http://127.0.0.1:5002 and press "use my own inbox".
+
+There is also a command line version: `.venv/bin/python cleaner.py` (a dry run that changes nothing), then `--delete` to move what it flagged to Trash.
+
+## What it reads, and what it does not
+
+- It reads who an email is from, the subject, the date, whether you opened it, its size, and whether it has an unsubscribe link. It never downloads the email itself.
+- Claude gets 75 at a time with one short list of rules (`build_triage_prompt` in `cleaner.py`) and answers keep or trash with a reason of five words or less.
+- When in doubt, it keeps: a garbled answer keeps that whole group of 75, an email with no answer is kept, and anything that is not clearly "DELETE" is kept.
+- It saves its place after every group, so a crash or a closed laptop picks up where it stopped.
+- It skips Sent, Drafts, Trash, Junk and Archive.
+- Only what you leave in the trash list gets moved, and only mail this run actually read.
+- The local page listens on this computer only (127.0.0.1), never the network.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `cleaner.py` | Reading the inbox, the prompt, the safety rules, moving to Trash. Also the command line version. |
+| `web_app.py` | Serves `site/` on your computer and adds the parts that touch a real inbox. |
+| `site/index.html` | The one page, used by both the demo and the real thing. |
+| `site/sample-inbox.json` | The made-up inbox. Every sender, store and person in it is invented. |
+| `site/sample.json` | That inbox with Claude's answers, as the page plays them back. |
+| `records/sample-replies.json` | Claude's raw replies for the sample, word for word. |
+| `scripts/make_sample_inbox.py` | Builds the made-up inbox. |
+| `scripts/record_sample.py` | Has Claude read it once and saves what it said (`--cli` goes through Claude Code instead of the API). |
+
+## Tests
+
+```
+.venv/bin/python -m unittest
+```

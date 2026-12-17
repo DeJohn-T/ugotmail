@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" data-look="manila">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You Got Mail</title>
+<meta name="description" content="An inbox cleaner. Claude reads your mail 75 at a time, says what's junk and why, and nothing moves until you say so.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23e7d2a6%22/%3E%3Ctext x=%2232%22 y=%2247%22 font-family=%22Georgia,serif%22 font-style=%22italic%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23b3392a%22%3EM%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Geist:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --display: "Fraunces", Georgia, serif;
+  --text: "Geist", "Helvetica Neue", Arial, sans-serif;
+  --pad: clamp(22px, 6vw, 72px);
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+/* Three looks while Deej picks one. The other two go once he does. */
+html[data-look="manila"] { --bg: #e7d2a6; --bg-2: #d9bd86; --ink: #2a1f15; --soft: rgba(42,31,21,.62); --faint: rgba(42,31,21,.2); --accent: #b3392a; color-scheme: light; }
+html[data-look="night"]  { --bg: #2a1c18; --bg-2: #3a2620; --ink: #f2e6d3; --soft: rgba(242,230,211,.62); --faint: rgba(242,230,211,.18); --accent: #e9a548; color-scheme: dark; }
+html[data-look="airmail"]{ --bg: #f2ede4; --bg-2: #e6dfd2; --ink: #1d2b55; --soft: rgba(29,43,85,.62); --faint: rgba(29,43,85,.18); --accent: #c7322e; color-scheme: light; }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); transition: background .8s var(--ease); }
+body {
+  min-height: 100vh; min-height: 100svh;
+  font: 400 16px/1.5 var(--text); color: var(--ink);
+  background: radial-gradient(120% 80% at 80% 0%, var(--bg-2), transparent 60%), var(--bg);
+  transition: color .8s var(--ease);
+  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+}
+/* paper grain, so the color never reads as a flat screen */
+body::after {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 5; opacity: .22; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+html[data-look="night"] body::after { mix-blend-mode: screen; opacity: .08; }
+
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+a { color: inherit; }
+.u { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: var(--soft); }
+.u:hover { text-decoration-color: var(--accent); }
+
+/* The inbox, drifting behind everything */
+.drift { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+  mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent);
+  transition: opacity 1.2s var(--ease); }
+.drift-col { position: absolute; right: var(--pad); top: 0; width: min(560px, 88vw); text-align: right;
+  font: 500 15px/2.1 var(--text); color: var(--ink); opacity: .2; filter: blur(1.4px);
+  animation: drift 140s linear infinite; }
+.drift-col span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@keyframes drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+body.reading .drift { opacity: .25; }
+
+main { position: relative; z-index: 1; }
+section { padding: 0 var(--pad); }
+.small { font-size: 13px; color: var(--soft); }
+
+/* 1. Opening */
+.intro { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
+  padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+.title { font: 560 clamp(78px, 21vw, 236px)/.84 var(--display); font-variation-settings: "opsz" 144, "SOFT" 60; letter-spacing: -.012em; margin-bottom: 30px; }
+.title span { display: block; }
+.title em { font-style: italic; font-weight: 420; color: var(--accent); }
+.title .line { opacity: 0; transform: translateY(.18em); filter: blur(10px); animation: arrive 1.4s var(--ease) forwards; }
+.title .line + .line { animation-delay: .22s; }
+@keyframes arrive { to { opacity: 1; transform: none; filter: none; } }
+.lede { max-width: 30em; font-size: clamp(16px, 1.9vw, 20px); line-height: 1.45; margin-bottom: 26px;
+  opacity: 0; animation: arrive 1.2s var(--ease) .6s forwards; }
+.actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 26px; opacity: 0; animation: arrive 1.2s var(--ease) .85s forwards; }
+.go { font-size: clamp(19px, 2.2vw, 24px); font-weight: 500; }
+.go .arrow { display: inline-block; transition: transform .4s var(--ease); color: var(--accent); }
+.go:hover .arrow { transform: translateX(6px); }
+.intro .small { margin-top: 14px; opacity: 0; animation: arrive 1.2s var(--ease) 1s forwards; }
+
+/* Own inbox (only when it runs on your computer) */
+.own { display: none; margin-top: 28px; max-width: 560px; }
+.own.open { display: block; }
+.own label { display: block; font-size: 13px; color: var(--soft); margin: 14px 0 2px; }
+.own input { width: 100%; font: 500 17px/1.4 var(--text); color: var(--ink); background: transparent; border: 0;
+  border-bottom: 1px solid var(--faint); padding: 6px 0; outline: none; }
+.own input:focus { border-bottom-color: var(--accent); }
+.folders { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 16px 0 6px; }
+.folders label { display: inline-flex; gap: 6px; align-items: center; font-size: 15px; color: var(--ink); margin: 0; }
+.err { color: var(--accent); font-size: 14px; margin-top: 10px; }
+
+/* 2. Reading */
+.run { display: none; min-height: 100vh; min-height: 100svh; padding-top: max(28px, env(safe-area-inset-top)); }
+.run.on { display: block; }
+.count { font: 520 clamp(120px, 34vw, 340px)/.8 var(--display); font-variation-settings: "opsz" 144, "SOFT" 40; letter-spacing: .01em;
+  font-variant-numeric: tabular-nums; margin-top: 6vh; }
+.count-label { font-size: clamp(17px, 2vw, 22px); margin-top: 10px; }
+.count-label b { font-weight: 500; color: var(--accent); }
+.status { margin-top: 6px; }
+.stream { list-style: none; margin-top: 28px; height: 44vh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+  mask-image: linear-gradient(transparent, #000 40%); -webkit-mask-image: linear-gradient(transparent, #000 40%); }
+.stream li { font-size: 15px; line-height: 1.9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none;
+  transition: transform .9s var(--ease), opacity .9s var(--ease), filter .9s var(--ease), max-height .9s var(--ease) .5s; max-height: 2em; }
+.stream li .who { font-weight: 600; margin-right: .6em; }
+.stream li .why { color: var(--soft); margin-left: .6em; font-size: 13px; }
+.stream li.kept::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin: 0 .7em .1em 0; }
+.stream li.gone { transform: translateX(32px); opacity: 0; filter: blur(7px); max-height: 0; }
+.stream li.new { opacity: 0; transform: translateY(10px); }
+body.done .stream { display: none; }
+body.done .run { min-height: 0; }
+
+/* 3. What it decided */
+.results { display: none; padding-bottom: 8vh; }
+.results.on { display: block; }
+.results h2 { font: 400 clamp(26px, 3vw, 30px)/1.1 var(--display); font-style: italic; margin: 9vh 0 6px; }
+.results h2 .n { font-style: normal; font-family: var(--text); font-size: 15px; color: var(--soft); margin-left: .5em; vertical-align: .3em; }
+.rows { list-style: none; margin-top: 14px; max-width: 900px; }
+.row { display: grid; grid-template-columns: 1fr auto; gap: 2px 18px; padding: 13px 0; cursor: pointer;
+  transition: opacity .5s var(--ease), filter .5s var(--ease); -webkit-tap-highlight-color: transparent; }
+.row .who { font-weight: 600; font-size: 15px; }
+.row .what { grid-column: 1; font-size: 15px; }
+.row .why { grid-column: 1; font-size: 13px; color: var(--soft); font-style: italic; }
+.row .verdict { grid-column: 2; grid-row: 1 / span 3; align-self: center; font-size: 13px; white-space: nowrap; }
+.row .verdict b { font-weight: 500; }
+.row[data-action="DELETE"] .who, .row[data-action="DELETE"] .what { opacity: .5; filter: blur(.4px); }
+.row[data-action="KEEP"] .verdict b { color: var(--accent); }
+.row .changed { display: none; color: var(--accent); }
+.row.flipped .changed { display: inline; }
+.row:hover .verdict { text-decoration: underline; text-underline-offset: .22em; }
+.more { margin-top: 12px; font-size: 15px; }
+.final { margin-top: 10vh; }
+.final .small { margin-top: 10px; max-width: 34em; }
+.done-line { font: 400 clamp(26px, 3vw, 30px)/1.25 var(--display); font-style: italic; margin-top: 18px; max-width: 22em; display: none; }
+.done-line.on { display: block; animation: arrive 1.2s var(--ease) forwards; }
+
+/* 4. How it works */
+.how { padding-top: 12vh; padding-bottom: max(16vh, env(safe-area-inset-bottom)); max-width: 820px; }
+.how h2 { font: 400 clamp(26px, 3vw, 30px)/1.1 var(--display); font-style: italic; margin-bottom: 18px; }
+.how p { font-size: 16px; margin-top: 12px; max-width: 36em; }
+.how details { margin-top: 22px; }
+.how summary { cursor: pointer; font-weight: 500; list-style: none; }
+.how summary::-webkit-details-marker { display: none; }
+.how summary::after { content: " +"; color: var(--accent); }
+.how details[open] summary::after { content: " \2212"; }
+.how pre { margin-top: 14px; font: 13px/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; color: var(--soft); max-width: 70ch; }
+
+/* look picker, bottom left, goes away once one is picked */
+.looks { position: fixed; left: var(--pad); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 6; font-size: 12px; display: flex; gap: 12px; align-items: baseline;
+  background: var(--ink); color: var(--bg); padding: 8px 16px; border-radius: 999px; transition: background .8s var(--ease), color .8s var(--ease); }
+.looks button { font-size: 12px; color: var(--bg); opacity: .6; }
+.looks button[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-underline-offset: .25em; }
+
+@media (max-width: 640px) {
+  .drift-col { right: auto; left: var(--pad); text-align: left; width: 120vw; font-size: 14px; }
+  .row { grid-template-columns: 1fr; }
+  .row .verdict { grid-column: 1; grid-row: auto; margin-top: 4px; }
+  .stream { height: 38vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift-col { animation: none; }
+  .title .line, .lede, .actions, .intro .small { animation: none; opacity: 1; transform: none; filter: none; }
+}
+</style>
+</head>
+<body>
+<div class="drift" aria-hidden="true"><div class="drift-col" id="drift"></div></div>
+
+<main>
+  <section class="intro" id="intro">
+    <h1 class="title"><span class="line">You Got</span><span class="line"><em>Mail</em></span></h1>
+    <p class="lede">My inbox was a landfill. This reads it 75 emails at a time, says what's junk and why, and nothing moves until I say so.</p>
+    <div class="actions">
+      <button class="go u" id="go">open the sample inbox <span class="arrow">&rarr;</span></button>
+      <button class="go u" id="own-open" hidden>use my own inbox</button>
+    </div>
+    <p class="small" id="sample-note">99 made-up emails. Every answer is Claude's own.</p>
+
+    <form class="own" id="own" autocomplete="off">
+      <label for="email">iCloud email</label>
+      <input id="email" type="email" placeholder="you@icloud.com" required>
+      <label for="password">app password (appleid.apple.com, Sign-In and Security, App-Specific Passwords)</label>
+      <input id="password" type="password" placeholder="xxxx-xxxx-xxxx-xxxx" required>
+      <div class="folders" id="folders"></div>
+      <div class="actions" style="opacity:1;animation:none;margin-top:18px">
+        <button type="button" class="go u" id="load-folders">find my folders <span class="arrow">&rarr;</span></button>
+        <button type="submit" class="go u" id="read-own" hidden>read my inbox <span class="arrow">&rarr;</span></button>
+      </div>
+      <p class="small">Your password stays on this computer. Nothing moves until you press the last button.</p>
+      <p class="err" id="own-err"></p>
+    </form>
+  </section>
+
+  <section class="run" id="run" aria-live="polite">
+    <div class="count" id="count">0</div>
+    <p class="count-label" id="count-label">in the inbox</p>
+    <p class="small status" id="status">&nbsp;</p>
+    <ol class="stream" id="stream"></ol>
+  </section>
+
+  <section class="results" id="results">
+    <div id="close-block">
+      <h2>the close calls</h2>
+      <p class="small">I hid 10 of these in here on purpose. Tap one to change its answer.</p>
+      <ul class="rows" id="close"></ul>
+    </div>
+    <h2>keeping <span class="n" id="keep-n"></span></h2>
+    <ul class="rows" id="keep"></ul>
+    <button class="more u" id="keep-more" hidden></button>
+    <h2>trash <span class="n" id="trash-n"></span></h2>
+    <ul class="rows" id="trash"></ul>
+    <button class="more u" id="trash-more" hidden></button>
+    <div class="final">
+      <button class="go u" id="move">move <span id="move-n">0</span> to trash <span class="arrow">&rarr;</span></button>
+      <p class="small" id="move-note">They go to Trash, not gone. You can still get them back.</p>
+      <p class="done-line" id="done-line"></p>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <h2>how it works</h2>
+    <p>It only looks at who an email is from, the subject, the date, if you opened it, how big it is, and if it has an unsubscribe link. It never opens the email itself.</p>
+    <p>Claude gets 75 at a time with the same short list of rules, and answers keep or trash with a reason of five words or less.</p>
+    <p>If an answer comes back garbled, that whole group of 75 stays. If an email gets no answer, it stays. When in doubt, it keeps.</p>
+    <p>Nothing moves until you press the button, and then it goes to Trash, where you can still get it back.</p>
+    <p class="small" id="recorded"></p>
+    <details>
+      <summary>what Claude is told</summary>
+      <pre id="prompt"></pre>
+    </details>
+    <p class="small" id="run-own-note">Built for iCloud Mail. To run it on your own inbox, it runs on your computer with your own Claude key. The steps are in the code.</p>
+  </section>
+</main>
+
+<nav class="looks" id="looks" aria-label="Try a look">look
+  <button data-look="manila">manila</button>
+  <button data-look="night">night</button>
+  <button data-look="airmail">airmail</button>
+</nav>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const nameOf = (sender) => (sender || "").replace(/\s*<[^>]*>\s*$/, "").trim() || sender || "(no sender)";
+const keyOf = (e) => `${e.folder}:${e.uid}`;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ── looks ──────────────────────────────────────────────────────────────
+const setLook = (look) => {
+  document.documentElement.dataset.look = look;
+  document.querySelectorAll(".looks button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.look === look));
+  try { localStorage.setItem("ygm-look", look); } catch {}
+};
+document.querySelectorAll(".looks button").forEach((b) => b.addEventListener("click", () => setLook(b.dataset.look)));
+setLook((() => { try { return localStorage.getItem("ygm-look"); } catch { return null; } })() || "manila");
+
+// ── state ──────────────────────────────────────────────────────────────
+let mail = [];          // every email with its answer: {uid, folder, sender, subject, date, action, reason, kind?}
+let local = false;      // true when this page is served by web_app.py on your own computer
+let sample = null;
+
+function fillDrift(list) {
+  const lines = list.map((e) => `<span>${esc(e.subject)}</span>`).join("");
+  $("#drift").innerHTML = lines + lines; // twice, so the loop never shows a seam
+}
+
+// ── reading, shown line by line ────────────────────────────────────────
+async function play(list, batchSize) {
+  document.body.classList.add("reading");
+  $("#run").classList.add("on");
+  $("#run").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  let left = list.length;
+  $("#count").textContent = left;
+  $("#count-label").textContent = "in the inbox";
+  const batches = Math.ceil(list.length / batchSize);
+  await sleep(reduced ? 0 : 900);
+
+  const stream = $("#stream");
+  const gap = reduced ? 0 : Math.max(18, Math.min(60, 5200 / list.length));
+  for (let i = 0; i < list.length; i++) {
+    if (i % batchSize === 0) {
+      $("#status").textContent = `reading ${Math.min(batchSize, list.length - i)} at a time, batch ${i / batchSize + 1} of ${batches}`;
+      if (i > 0 && !reduced) await sleep(700);
+    }
+    const e = list[i];
+    const li = document.createElement("li");
+    li.className = "new";
+    li.innerHTML = `<span class="who">${esc(nameOf(e.sender))}</span>${esc(e.subject)}<span class="why">${esc(e.reason)}</span>`;
+    stream.appendChild(li);
+    void li.offsetWidth; li.classList.remove("new");
+    setTimeout(() => {
+      if (e.action === "DELETE") {
+        li.classList.add("gone");
+        left -= 1;
+        $("#count").textContent = left;
+        setTimeout(() => li.remove(), 1500);
+      } else {
+        li.classList.add("kept");
+      }
+    }, reduced ? 0 : 420);
+    while (stream.children.length > 40) stream.firstElementChild.remove();
+    if (gap) await sleep(gap);
+  }
+  await sleep(reduced ? 0 : 1300);
+  $("#count").textContent = list.filter((e) => e.action === "KEEP").length;
+  document.body.classList.add("done");
+  document.body.classList.remove("reading");
+  showResults();
+}
+
+// ── what it decided ────────────────────────────────────────────────────
+const shown = { keep: 12, trash: 12 };
+
+function rowHTML(e) {
+  const verdict = e.action === "KEEP" ? "<b>keeping</b>" : "trash";
+  return `<li class="row${e.flipped ? " flipped" : ""}" data-key="${esc(keyOf(e))}" data-action="${e.action}" tabindex="0" role="button" aria-label="${esc(nameOf(e.sender))}, ${esc(e.subject)}. Now ${e.action === "KEEP" ? "keeping" : "trash"}. Tap to change.">
+    <span class="who">${esc(nameOf(e.sender))}</span>
+    <span class="what">${esc(e.subject)}</span>
+    <span class="why">Claude: ${esc(e.reason)}${e.flipped ? ' <span class="changed">(you changed this)</span>' : ""}</span>
+    <span class="verdict">${verdict}</span>
+  </li>`;
+}
+
+function renderLists() {
+  const keep = mail.filter((e) => e.action === "KEEP");
+  const trash = mail.filter((e) => e.action === "DELETE");
+  const close = mail.filter((e) => e.kind === "tricky");
+  $("#close-block").hidden = close.length === 0;
+  $("#close").innerHTML = close.map(rowHTML).join("");
+  $("#keep").innerHTML = keep.slice(0, shown.keep).map(rowHTML).join("");
+  $("#trash").innerHTML = trash.slice(0, shown.trash).map(rowHTML).join("");
+  $("#keep-n").textContent = keep.length;
+  $("#trash-n").textContent = trash.length;
+  $("#move-n").textContent = trash.length;
+  $("#count").textContent = keep.length;
+  $("#count-label").innerHTML = `worth keeping. <b>${trash.length}</b> can go.`;
+  for (const [id, list] of [["keep", keep], ["trash", trash]]) {
+    const more = $(`#${id}-more`);
+    more.hidden = list.length <= shown[id];
+    more.textContent = `show all ${list.length}`;
+  }
+}
+
+function showResults() {
+  $("#status").textContent = local ? "done" : `read by ${modelName(sample.model)}`;
+  $("#results").classList.add("on");
+  renderLists();
+}
+
+function flip(key) {
+  const e = mail.find((m) => keyOf(m) === key);
+  if (!e || moved) return;
+  e.action = e.action === "KEEP" ? "DELETE" : "KEEP";
+  e.flipped = !e.flipped;
+  renderLists();
+}
+$("#results").addEventListener("click", (ev) => { const r = ev.target.closest(".row"); if (r) flip(r.dataset.key); });
+$("#results").addEventListener("keydown", (ev) => { const r = ev.target.closest(".row"); if (r && (ev.key === "Enter" || ev.key === " ")) { ev.preventDefault(); flip(r.dataset.key); } });
+$("#keep-more").addEventListener("click", () => { shown.keep = Infinity; renderLists(); });
+$("#trash-more").addEventListener("click", () => { shown.trash = Infinity; renderLists(); });
+
+let moved = false;
+$("#move").addEventListener("click", async () => {
+  if (moved) return;
+  const trash = mail.filter((e) => e.action === "DELETE");
+  if (!local) {
+    moved = true;
+    $("#move").disabled = true;
+    $("#move-note").textContent = "Nothing moved. It's a sample inbox. On a real one, these would be in Trash now, where you can still get them back.";
+    const line = $("#done-line");
+    line.textContent = `${mail.length - trash.length} left. That's your mail.`;
+    line.classList.add("on");
+    return;
+  }
+  if (!confirm(`Move ${trash.length} emails to Trash?`)) return;
+  $("#move").disabled = true;
+  $("#move-note").textContent = "Moving...";
+  const res = await fetch("/api/delete", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ trash: trash.map((e) => ({ uid: e.uid, folder: e.folder })) }),
+  }).then((r) => r.json()).catch((err) => ({ error: String(err) }));
+  if (res.error) { $("#move-note").textContent = res.error; $("#move").disabled = false; return; }
+  moved = true;
+  $("#move-note").textContent = `Moved ${res.moved} to ${res.trash}. You can still get them back from there.`;
+  const line = $("#done-line");
+  line.textContent = `${mail.length - trash.length} left. That's your mail.`;
+  line.classList.add("on");
+});
+
+const modelName = (id) => {
+  const m = /^claude-(\w+)-(\d+)-(\d+)/.exec(id || "");
+  return m ? `Claude ${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}.${m[3]}` : (id || "Claude");
+};
+
+// ── the sample inbox ───────────────────────────────────────────────────
+async function loadSample() {
+  sample = await fetch("sample.json").then((r) => r.json());
+  fillDrift(sample.emails);
+  const when = new Date(sample.read_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  $("#sample-note").textContent = `${sample.emails.length} made-up emails. Every answer is Claude's own.`;
+  $("#recorded").textContent = `The sample above was read by ${modelName(sample.model)} on ${when}, with the exact rules below. Its answers are played back as it gave them, mistakes and all.`;
+  $("#prompt").textContent = `${sample.system}\n\n${sample.prompt_example}`;
+}
+$("#go").addEventListener("click", () => {
+  if ($("#run").classList.contains("on")) return;
+  mail = sample.emails.map((e) => ({ ...e }));
+  play(mail, sample.batch_size || 75);
+});
+
+// ── your own inbox (only when web_app.py serves this page) ─────────────
+async function checkLocal() {
+  const r = await fetch("/api/mode").then((x) => x.ok ? x.json() : null).catch(() => null);
+  if (!r || r.mode !== "local") return;
+  local = true;
+  $("#own-open").hidden = false;
+  $("#run-own-note").textContent = "You're running it on your own computer. Your password never leaves it.";
+}
+$("#own-open").addEventListener("click", () => { $("#own").classList.add("open"); $("#email").focus(); });
+
+$("#load-folders").addEventListener("click", async () => {
+  $("#own-err").textContent = "";
+  $("#load-folders").textContent = "looking...";
+  const pw = $("#password").value; // read from the box, sent only to this computer
+  const r = await fetch("/api/folders", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: $("#email").value, password: pw }) }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+  $("#load-folders").innerHTML = 'find my folders <span class="arrow">&rarr;</span>';
+  if (r.error) { $("#own-err").textContent = r.error; return; }
+  $("#folders").innerHTML = r.folders.map((f) => `<label><input type="checkbox" value="${esc(f)}" ${/inbox/i.test(f) ? "checked" : ""}> ${esc(f)}</label>`).join("");
+  $("#read-own").hidden = false;
+});
+
+$("#own").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("#own-err").textContent = "";
+  const folders = [...document.querySelectorAll("#folders input:checked")].map((i) => i.value);
+  const pw = $("#password").value;
+  const r = await fetch("/api/run", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: $("#email").value, password: pw, folders, fresh: true }) }).then((x) => x.json()).catch((e) => ({ error: String(e) }));
+  if (r.error) { $("#own-err").textContent = r.error; return; }
+
+  document.body.classList.add("reading");
+  $("#run").classList.add("on");
+  $("#run").scrollIntoView({ behavior: "smooth" });
+  $("#count").textContent = "0";
+  $("#count-label").textContent = "found so far";
+
+  const done = await new Promise((resolve) => {
+    const es = new EventSource("/api/stream");
+    es.onmessage = (m) => {
+      const e = JSON.parse(m.data);
+      if (e.type === "fetch_progress") { $("#count").textContent = e.done; $("#status").textContent = `looking in ${e.folder}`; }
+      if (e.type === "fetch_all_done") { $("#count").textContent = e.total; $("#count-label").textContent = "in the inbox"; }
+      if (e.type === "triage_progress") { $("#count").textContent = e.total - e.to_delete; $("#status").textContent = `Claude is reading 75 at a time, batch ${e.batch_num} of ${e.total_batches}`; }
+      if (e.type === "error") { $("#status").textContent = e.message; }
+      if (e.type === "stream_end") { es.close(); resolve(true); }
+    };
+    es.onerror = () => { es.close(); resolve(false); };
+  });
+  if (!done) { $("#status").textContent = "Lost the connection. Run it again and it picks up where it stopped."; return; }
+  const res = await fetch("/api/results").then((x) => x.json());
+  mail = res.decisions;
+  document.body.classList.add("done");
+  document.body.classList.remove("reading");
+  showResults();
+});
+
+loadSample().then(checkLocal);
+</script>
+</body>
+</html>
