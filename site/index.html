@@ -59,7 +59,7 @@ section { padding: 0 var(--pad); }
 
 /* 1. Opening */
 .intro { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
-  padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: max(40px, env(safe-area-inset-bottom)); }
+  padding-top: max(28px, env(safe-area-inset-top)); padding-bottom: max(88px, calc(env(safe-area-inset-bottom) + 64px)); }
 .title { font: 560 clamp(78px, 21vw, 236px)/.84 var(--display); font-variation-settings: "opsz" 144, "SOFT" 60; letter-spacing: -.012em; margin-bottom: 30px; }
 .title span { display: block; }
 .title em { font-style: italic; font-weight: 420; color: var(--accent); }
@@ -397,8 +397,9 @@ async function loadSample() {
   $("#recorded").textContent = `The sample above was read by ${modelName(sample.model)} on ${when}, with the exact rules below. Its answers are played back as it gave them, mistakes and all.`;
   $("#prompt").textContent = `${sample.system}\n\n${sample.prompt_example}`;
 }
-$("#go").addEventListener("click", () => {
+$("#go").addEventListener("click", async () => {
   if ($("#run").classList.contains("on")) return;
+  await sampleReady; // a quick tap can beat the download
   mail = sample.emails.map((e) => ({ ...e }));
   play(mail, sample.batch_size || 75);
 });
@@ -460,7 +461,8 @@ $("#own").addEventListener("submit", async (ev) => {
   showResults();
 });
 
-loadSample().then(checkLocal);
+const sampleReady = loadSample();
+sampleReady.then(checkLocal);
 </script>
 </body>
 </html>
