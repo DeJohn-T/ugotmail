@@ -24,7 +24,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Huddle <no-reply@huddle.chat>",
+   "sender": "Huddle <no-reply@huddle.example>",
    "subject": "Someone mentioned you in Study Group",
    "date": "2026-12-15T13:51:00+00:00",
    "is_read": false,
@@ -35,7 +35,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Orbit Streaming <billing@orbitstream.tv>",
+   "sender": "Orbit Streaming <billing@orbitstream.example>",
    "subject": "Your free trial ends tomorrow",
    "date": "2026-12-15T02:48:00+00:00",
    "is_read": false,
@@ -112,7 +112,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Gridiron Tickets <tickets@gridirontix.com>",
+   "sender": "Gridiron Tickets <tickets@gridirontix.example>",
    "subject": "Your tickets for Saturday's game",
    "date": "2026-12-10T10:57:00+00:00",
    "is_read": true,
@@ -167,7 +167,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Loop <notify@loop.social>",
+   "sender": "Loop <notify@loop.example>",
    "subject": "Someone you may know joined Loop",
    "date": "2026-12-06T01:31:00+00:00",
    "is_read": false,
@@ -233,7 +233,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Sundry Market <orders@sundrymarket.com>",
+   "sender": "Sundry Market <orders@sundrymarket.example>",
    "subject": "Receipt for your order #4471",
    "date": "2026-11-28T16:43:00+00:00",
    "is_read": true,
@@ -266,7 +266,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Northbound Outfitters <orders@northbound.shop>",
+   "sender": "Northbound Outfitters <orders@northbound.example>",
    "subject": "Your return was received",
    "date": "2026-11-20T00:12:00+00:00",
    "is_read": true,
@@ -288,7 +288,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Driftwood Home <hello@driftwoodhome.co>",
+   "sender": "Driftwood Home <hello@driftwoodhome.example>",
    "subject": "The couch you looked at is on sale",
    "date": "2026-11-09T16:26:00+00:00",
    "is_read": false,
@@ -299,7 +299,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Midweek Mixtape <tapes@midweekmixtape.fm>",
+   "sender": "Midweek Mixtape <tapes@midweekmixtape.example>",
    "subject": "This week: only bass lines",
    "date": "2026-11-09T10:39:00+00:00",
    "is_read": false,
@@ -310,7 +310,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Midweek Mixtape <tapes@midweekmixtape.fm>",
+   "sender": "Midweek Mixtape <tapes@midweekmixtape.example>",
    "subject": "12 songs for driving with the windows down",
    "date": "2026-11-09T09:07:00+00:00",
    "is_read": false,
@@ -321,7 +321,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Fitlog <coach@fitlog.app>",
+   "sender": "Fitlog <coach@fitlog.example>",
    "subject": "New challenge: 30 days of push ups",
    "date": "2026-11-08T01:09:00+00:00",
    "is_read": false,
@@ -332,7 +332,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Loop <notify@loop.social>",
+   "sender": "Loop <notify@loop.example>",
    "subject": "3 people viewed your profile",
    "date": "2026-11-07T02:10:00+00:00",
    "is_read": false,
@@ -354,7 +354,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Sundry Market <promo@sundrymarket.com>",
+   "sender": "Sundry Market <promo@sundrymarket.example>",
    "subject": "Free delivery this weekend on orders over $35",
    "date": "2026-11-02T10:35:00+00:00",
    "is_read": false,
@@ -376,7 +376,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Huddle <no-reply@huddle.chat>",
+   "sender": "Huddle <no-reply@huddle.example>",
    "subject": "Weekly recap: 41 new messages",
    "date": "2026-10-26T22:38:00+00:00",
    "is_read": false,
@@ -387,7 +387,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Streakly <owl@streakly.app>",
+   "sender": "Streakly <owl@streakly.example>",
    "subject": "You hit 100 days. Share it?",
    "date": "2026-10-24T10:35:00+00:00",
    "is_read": false,
@@ -398,7 +398,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Orbit Streaming <hello@orbitstream.tv>",
+   "sender": "Orbit Streaming <hello@orbitstream.example>",
    "subject": "Because you watched a heist movie",
    "date": "2026-10-23T13:53:00+00:00",
    "is_read": true,
@@ -409,7 +409,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Huddle <no-reply@huddle.chat>",
+   "sender": "Huddle <no-reply@huddle.example>",
    "subject": "You have unread messages in 2 groups",
    "date": "2026-10-22T10:09:00+00:00",
    "is_read": true,
@@ -431,7 +431,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Sundry Market <promo@sundrymarket.com>",
+   "sender": "Sundry Market <promo@sundrymarket.example>",
    "subject": "Your weekly deals are here",
    "date": "2026-10-15T11:55:00+00:00",
    "is_read": false,
@@ -442,7 +442,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "The Long Read Club <club@longread.club>",
+   "sender": "The Long Read Club <club@longread.example>",
    "subject": "Your reading list for the holidays",
    "date": "2026-10-07T05:12:00+00:00",
    "is_read": false,
@@ -453,7 +453,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Loop <notify@loop.social>",
+   "sender": "Loop <notify@loop.example>",
    "subject": "You have 5 new notifications",
    "date": "2026-10-06T03:12:00+00:00",
    "is_read": false,
@@ -464,7 +464,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Midweek Mixtape <tapes@midweekmixtape.fm>",
+   "sender": "Midweek Mixtape <tapes@midweekmixtape.example>",
    "subject": "Tape 48: songs that sound like 2009",
    "date": "2026-09-28T17:03:00+00:00",
    "is_read": false,
@@ -475,7 +475,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Streakly <owl@streakly.app>",
+   "sender": "Streakly <owl@streakly.example>",
    "subject": "Your streak is about to end",
    "date": "2026-09-27T02:27:00+00:00",
    "is_read": false,
@@ -486,7 +486,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Bayou Bites <eat@bayoubites.app>",
+   "sender": "Bayou Bites <eat@bayoubites.example>",
    "subject": "$0 delivery on your next 3 orders",
    "date": "2026-09-24T10:44:00+00:00",
    "is_read": true,
@@ -497,7 +497,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Gumbo Gazette <editor@gumbogazette.com>",
+   "sender": "Gumbo Gazette <editor@gumbogazette.example>",
    "subject": "Weekend guide: every crawfish boil in town",
    "date": "2026-09-24T01:04:00+00:00",
    "is_read": false,
@@ -508,7 +508,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Byte Sized Daily <daily@bytesized.dev>",
+   "sender": "Byte Sized Daily <daily@bytesized.example>",
    "subject": "Today: what happened to the cloud bill",
    "date": "2026-09-23T06:25:00+00:00",
    "is_read": false,
@@ -519,7 +519,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Lumen Sneakers <drops@lumensneakers.com>",
+   "sender": "Lumen Sneakers <drops@lumensneakers.example>",
    "subject": "Restock alert: the white pair",
    "date": "2026-09-20T00:38:00+00:00",
    "is_read": true,
@@ -530,7 +530,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Orbit Streaming <hello@orbitstream.tv>",
+   "sender": "Orbit Streaming <hello@orbitstream.example>",
    "subject": "New this week on Orbit",
    "date": "2026-09-14T17:19:00+00:00",
    "is_read": false,
@@ -541,7 +541,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Streakly <owl@streakly.app>",
+   "sender": "Streakly <owl@streakly.example>",
    "subject": "5 minutes today keeps the streak alive",
    "date": "2026-09-09T08:08:00+00:00",
    "is_read": false,
@@ -552,7 +552,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Strummer <news@strummer.music>",
+   "sender": "Strummer <news@strummer.example>",
    "subject": "Your year in songs is ready",
    "date": "2026-09-07T05:48:00+00:00",
    "is_read": false,
@@ -563,7 +563,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "The Sunday Loaf <hello@sundayloaf.news>",
+   "sender": "The Sunday Loaf <hello@sundayloaf.example>",
    "subject": "Issue 101: we tried every butter",
    "date": "2026-09-06T21:06:00+00:00",
    "is_read": false,
@@ -574,7 +574,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Loop <notify@loop.social>",
+   "sender": "Loop <notify@loop.example>",
    "subject": "Your post is getting attention",
    "date": "2026-08-24T23:03:00+00:00",
    "is_read": false,
@@ -585,7 +585,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Loop <notify@loop.social>",
+   "sender": "Loop <notify@loop.example>",
    "subject": "See what your friends shared this week",
    "date": "2026-08-19T00:26:00+00:00",
    "is_read": false,
@@ -596,7 +596,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Byte Sized Daily <daily@bytesized.dev>",
+   "sender": "Byte Sized Daily <daily@bytesized.example>",
    "subject": "Today: keyboards are getting louder",
    "date": "2026-08-18T06:21:00+00:00",
    "is_read": false,
@@ -607,7 +607,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Lockbox Cloud <alerts@lockboxcloud.io>",
+   "sender": "Lockbox Cloud <alerts@lockboxcloud.example>",
    "subject": "Your storage is 92% full",
    "date": "2026-08-14T16:08:00+00:00",
    "is_read": false,
@@ -618,7 +618,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Kettle & Crumb <deals@kettleandcrumb.co>",
+   "sender": "Kettle & Crumb <deals@kettleandcrumb.example>",
    "subject": "Buy one bag, get the second half off",
    "date": "2026-08-13T22:23:00+00:00",
    "is_read": false,
@@ -629,7 +629,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Byte Sized Daily <daily@bytesized.dev>",
+   "sender": "Byte Sized Daily <daily@bytesized.example>",
    "subject": "Today: the bug that took down a bakery",
    "date": "2026-08-09T21:32:00+00:00",
    "is_read": false,
@@ -640,7 +640,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Kettle & Crumb <deals@kettleandcrumb.co>",
+   "sender": "Kettle & Crumb <deals@kettleandcrumb.example>",
    "subject": "Winter roast is here (finally)",
    "date": "2026-08-06T11:05:00+00:00",
    "is_read": false,
@@ -651,7 +651,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "The Long Read Club <club@longread.club>",
+   "sender": "The Long Read Club <club@longread.example>",
    "subject": "This month: a 9,000 word story about one lighthouse",
    "date": "2026-08-04T16:28:00+00:00",
    "is_read": false,
@@ -662,7 +662,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Northbound Outfitters <news@northbound.shop>",
+   "sender": "Northbound Outfitters <news@northbound.example>",
    "subject": "Members get early access tonight",
    "date": "2026-08-03T11:56:00+00:00",
    "is_read": false,
@@ -673,7 +673,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Lumen Sneakers <drops@lumensneakers.com>",
+   "sender": "Lumen Sneakers <drops@lumensneakers.example>",
    "subject": "Raffle results: better luck next time",
    "date": "2026-08-01T08:34:00+00:00",
    "is_read": false,
@@ -684,7 +684,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Byte Sized Daily <daily@bytesized.dev>",
+   "sender": "Byte Sized Daily <daily@bytesized.example>",
    "subject": "Today: someone rewrote it in Rust again",
    "date": "2026-08-01T06:53:00+00:00",
    "is_read": false,
@@ -695,7 +695,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Sundry Market <promo@sundrymarket.com>",
+   "sender": "Sundry Market <promo@sundrymarket.example>",
    "subject": "Stock up: 3 for 2 on snacks",
    "date": "2026-07-30T00:01:00+00:00",
    "is_read": false,
@@ -706,7 +706,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "The Long Read Club <club@longread.club>",
+   "sender": "The Long Read Club <club@longread.example>",
    "subject": "Members only: the essay everyone argued about",
    "date": "2026-07-21T16:12:00+00:00",
    "is_read": false,
@@ -717,7 +717,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Lockbox Cloud <alerts@lockboxcloud.io>",
+   "sender": "Lockbox Cloud <alerts@lockboxcloud.example>",
    "subject": "Upgrade to keep backing up",
    "date": "2026-07-13T04:57:00+00:00",
    "is_read": false,
@@ -728,7 +728,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Parcelly <track@parcelly.com>",
+   "sender": "Parcelly <track@parcelly.example>",
    "subject": "Out for delivery today",
    "date": "2026-07-12T09:24:00+00:00",
    "is_read": true,
@@ -739,7 +739,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Gumbo Gazette <editor@gumbogazette.com>",
+   "sender": "Gumbo Gazette <editor@gumbogazette.example>",
    "subject": "Festival season is back, here's the list",
    "date": "2026-07-10T16:28:00+00:00",
    "is_read": false,
@@ -750,7 +750,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Driftwood Home <hello@driftwoodhome.co>",
+   "sender": "Driftwood Home <hello@driftwoodhome.example>",
    "subject": "Make your room look like a magazine",
    "date": "2026-07-10T12:46:00+00:00",
    "is_read": false,
@@ -761,7 +761,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Fitlog <coach@fitlog.app>",
+   "sender": "Fitlog <coach@fitlog.example>",
    "subject": "Your weekly steps are in",
    "date": "2026-07-10T01:37:00+00:00",
    "is_read": false,
@@ -772,7 +772,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Kettle & Crumb <deals@kettleandcrumb.co>",
+   "sender": "Kettle & Crumb <deals@kettleandcrumb.example>",
    "subject": "Your coffee is lonely. Reorder now",
    "date": "2026-07-04T10:18:00+00:00",
    "is_read": false,
@@ -783,7 +783,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Cloudberry Skincare <glow@cloudberry.care>",
+   "sender": "Cloudberry Skincare <glow@cloudberry.example>",
    "subject": "Your skin called. It wants a reset",
    "date": "2026-06-30T17:57:00+00:00",
    "is_read": false,
@@ -794,7 +794,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Lumen Sneakers <drops@lumensneakers.com>",
+   "sender": "Lumen Sneakers <drops@lumensneakers.example>",
    "subject": "The drop is live. Sizes are going fast",
    "date": "2026-06-28T10:48:00+00:00",
    "is_read": true,
@@ -805,7 +805,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Gumbo Gazette <editor@gumbogazette.com>",
+   "sender": "Gumbo Gazette <editor@gumbogazette.example>",
    "subject": "The best po'boy debate, settled (it's not)",
    "date": "2026-06-26T02:45:00+00:00",
    "is_read": false,
@@ -816,7 +816,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Byte Sized Daily <daily@bytesized.dev>",
+   "sender": "Byte Sized Daily <daily@bytesized.example>",
    "subject": "Today: a database that forgets on purpose",
    "date": "2026-06-25T13:22:00+00:00",
    "is_read": false,
@@ -827,7 +827,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Bayou Bites <eat@bayoubites.app>",
+   "sender": "Bayou Bites <eat@bayoubites.example>",
    "subject": "Hungry? Your favorite spot is open late",
    "date": "2026-06-12T00:49:00+00:00",
    "is_read": false,
@@ -838,7 +838,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Bayou Bites <eat@bayoubites.app>",
+   "sender": "Bayou Bites <eat@bayoubites.example>",
    "subject": "We miss you. Here's 25% off",
    "date": "2026-05-29T02:38:00+00:00",
    "is_read": false,
@@ -849,7 +849,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Northbound Outfitters <news@northbound.shop>",
+   "sender": "Northbound Outfitters <news@northbound.example>",
    "subject": "The boots are back in your size",
    "date": "2026-05-13T03:31:00+00:00",
    "is_read": false,
@@ -860,7 +860,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Northbound Outfitters <news@northbound.shop>",
+   "sender": "Northbound Outfitters <news@northbound.example>",
    "subject": "You left something in your cart",
    "date": "2026-05-10T10:17:00+00:00",
    "is_read": false,
@@ -871,7 +871,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Gridiron Tickets <offers@gridirontix.com>",
+   "sender": "Gridiron Tickets <offers@gridirontix.example>",
    "subject": "Seats just dropped for Saturday",
    "date": "2026-05-06T07:15:00+00:00",
    "is_read": false,
@@ -882,7 +882,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Northbound Outfitters <news@northbound.shop>",
+   "sender": "Northbound Outfitters <news@northbound.example>",
    "subject": "New arrivals for cold weather",
    "date": "2026-05-03T08:10:00+00:00",
    "is_read": false,
@@ -893,7 +893,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Lockbox Cloud <alerts@lockboxcloud.io>",
+   "sender": "Lockbox Cloud <alerts@lockboxcloud.example>",
    "subject": "Weekly summary: 14 files changed",
    "date": "2026-05-01T00:18:00+00:00",
    "is_read": true,
@@ -915,7 +915,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Northbound Outfitters <news@northbound.shop>",
+   "sender": "Northbound Outfitters <news@northbound.example>",
    "subject": "40% off jackets. Today only.",
    "date": "2026-04-28T12:26:00+00:00",
    "is_read": false,
@@ -926,7 +926,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Midweek Mixtape <tapes@midweekmixtape.fm>",
+   "sender": "Midweek Mixtape <tapes@midweekmixtape.example>",
    "subject": "Your Wednesday tape: rainy day soul",
    "date": "2026-03-23T01:40:00+00:00",
    "is_read": false,
@@ -937,7 +937,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Kettle & Crumb <deals@kettleandcrumb.co>",
+   "sender": "Kettle & Crumb <deals@kettleandcrumb.example>",
    "subject": "Last call: free mug with any order",
    "date": "2026-03-21T05:37:00+00:00",
    "is_read": false,
@@ -948,7 +948,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "The Sunday Loaf <hello@sundayloaf.news>",
+   "sender": "The Sunday Loaf <hello@sundayloaf.example>",
    "subject": "Issue 112: the bread that started a war",
    "date": "2026-03-16T14:57:00+00:00",
    "is_read": true,
@@ -959,7 +959,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Gridiron Tickets <offers@gridirontix.com>",
+   "sender": "Gridiron Tickets <offers@gridirontix.example>",
    "subject": "Prices fell on a game you viewed",
    "date": "2026-03-11T12:09:00+00:00",
    "is_read": false,
@@ -970,7 +970,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Parcelly <track@parcelly.com>",
+   "sender": "Parcelly <track@parcelly.example>",
    "subject": "Delivered: left at front door",
    "date": "2026-03-04T03:45:00+00:00",
    "is_read": true,
@@ -981,7 +981,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "The Sunday Loaf <hello@sundayloaf.news>",
+   "sender": "The Sunday Loaf <hello@sundayloaf.example>",
    "subject": "Issue 109: why your sourdough is sad",
    "date": "2026-03-02T14:57:00+00:00",
    "is_read": false,
@@ -1003,7 +1003,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Strummer <news@strummer.music>",
+   "sender": "Strummer <news@strummer.example>",
    "subject": "New lessons added for beginners",
    "date": "2026-02-25T21:35:00+00:00",
    "is_read": false,
@@ -1014,7 +1014,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Driftwood Home <hello@driftwoodhome.co>",
+   "sender": "Driftwood Home <hello@driftwoodhome.example>",
    "subject": "Candles are 30% off for 48 hours",
    "date": "2026-02-12T10:16:00+00:00",
    "is_read": false,
@@ -1025,7 +1025,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "The Sunday Loaf <hello@sundayloaf.news>",
+   "sender": "The Sunday Loaf <hello@sundayloaf.example>",
    "subject": "Issue 96: the croissant math nobody asked for",
    "date": "2026-02-05T10:45:00+00:00",
    "is_read": false,
@@ -1036,7 +1036,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Sundry Market <orders@sundrymarket.com>",
+   "sender": "Sundry Market <orders@sundrymarket.example>",
    "subject": "Receipt for your order #3108",
    "date": "2026-01-20T10:28:00+00:00",
    "is_read": true,
@@ -1047,7 +1047,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Orbit Streaming <hello@orbitstream.tv>",
+   "sender": "Orbit Streaming <hello@orbitstream.example>",
    "subject": "Your plan price is changing in January",
    "date": "2026-01-16T17:41:00+00:00",
    "is_read": false,
@@ -1058,7 +1058,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Cloudberry Skincare <glow@cloudberry.care>",
+   "sender": "Cloudberry Skincare <glow@cloudberry.example>",
    "subject": "Holiday sets are almost gone",
    "date": "2025-12-12T05:07:00+00:00",
    "is_read": false,
@@ -1069,7 +1069,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Parcelly <track@parcelly.com>",
+   "sender": "Parcelly <track@parcelly.example>",
    "subject": "Your package was delivered",
    "date": "2025-12-09T11:00:00+00:00",
    "is_read": true,
@@ -1080,7 +1080,7 @@
    "folder": "INBOX"
   },
   {
-   "sender": "Parcelly <track@parcelly.com>",
+   "sender": "Parcelly <track@parcelly.example>",
    "subject": "Your package is delayed",
    "date": "2025-12-09T05:00:00+00:00",
    "is_read": true,

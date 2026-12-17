@@ -173,6 +173,12 @@ TRICKY = [
 ]
 
 
+def safe(addr):
+    """Every address ends in .example, a name reserved so it can never belong to a real company."""
+    local, domain = addr.split("@")
+    return f"{local}@{domain.rsplit('.', 1)[0]}.example"
+
+
 def iso(days_ago, rng):
     t = TODAY - timedelta(days=days_ago, hours=rng.randint(0, 20), minutes=rng.randint(0, 59))
     return t.isoformat()
@@ -185,7 +191,7 @@ def main():
     for name, addr, unsub, size, age, read_chance, subjects in SENDERS:
         for subject in subjects:
             emails.append({
-                "sender": f"{name} <{addr}>",
+                "sender": f"{name} <{safe(addr)}>",
                 "subject": subject,
                 "date": iso(rng.randint(*age), rng),
                 "is_read": rng.random() < read_chance,
@@ -197,7 +203,7 @@ def main():
     for kind, rows in (("keeper", KEEPERS), ("tricky", TRICKY)):
         for name, addr, subject, age, read, size, unsub in rows:
             emails.append({
-                "sender": f"{name} <{addr}>",
+                "sender": f"{name} <{safe(addr)}>",
                 "subject": subject,
                 "date": iso(age, rng),
                 "is_read": read,
