@@ -34,6 +34,10 @@ class RouteTests(unittest.TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertIn(b"You Got", r.data)
         self.assertEqual(self.client.get("/sample.json").status_code, 200)
+        # the background video has to come in pieces, or Safari will not play it
+        part = self.client.get("/bg.mp4", headers={"Range": "bytes=0-99"})
+        self.assertEqual(part.status_code, 206)
+        self.assertEqual(len(part.data), 100)
 
     def test_says_it_is_local(self):
         self.assertEqual(self.client.get("/api/mode").get_json(), {"mode": "local"})

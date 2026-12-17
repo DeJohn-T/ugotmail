@@ -51,10 +51,12 @@ There is also a command line version: `.venv/bin/python cleaner.py` (a dry run t
 | `site/index.html` | The one page, used by both the demo and the real thing. |
 | `site/sample-inbox.json` | The made-up inbox. Every sender, store and person in it is invented, and every address ends in `.example`, a name no real company can own. |
 | `site/sample.json` | That inbox with Claude's answers, as the page plays them back. |
+| `site/bg.mp4`, `site/bg.jpg` | The moving background: a clip blurred like the portfolio's photos and tinted red, plus the still shown before it plays. |
 | `records/sample-replies.json` | Claude's raw replies for the sample, word for word. |
 | `scripts/make_sample_inbox.py` | Builds the made-up inbox. |
 | `scripts/record_sample.py` | Has Claude read it once and saves what it said (`--cli` goes through Claude Code instead of the API). |
-| `scripts/deploy.sh` | Puts `site/index.html` and `site/sample.json` online at ugotmail.vercel.app. |
+| `scripts/make_background.sh` | Makes `bg.mp4` and `bg.jpg` from a clip: blur, red tint, a loop with no jump. Only the blurred version is kept. |
+| `scripts/deploy.sh` | Puts the page, the sample and the background online at ugotmail.vercel.app. |
 
 ## Tests
 
