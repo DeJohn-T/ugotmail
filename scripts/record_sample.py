@@ -84,7 +84,11 @@ def main():
         "prompt_example": build_triage_prompt(emails[:3], today=today),
         "emails": [dict(e, action=by_uid[e["uid"]]["action"], reason=by_uid[e["uid"]]["reason"]) for e in emails],
     }
-    OUT.write_text(json.dumps(out, indent=1))
+    # The page only needs these fields; the full inputs stay in sample-inbox.json, the raw replies in records/.
+    keep = ("uid", "folder", "sender", "subject", "kind", "action", "reason")
+    page = {k: out[k] for k in ("model", "read_at", "batch_size", "system", "prompt_example")}
+    page["emails"] = [{k: e[k] for k in keep} for e in out["emails"]]
+    OUT.write_text(json.dumps(page, ensure_ascii=False, separators=(",", ":")))
     RAW.parent.mkdir(parents=True, exist_ok=True)
     RAW.write_text(json.dumps({"read_at": read_at, "system": TRIAGE_SYSTEM, "replies": replies}, indent=1))
 
