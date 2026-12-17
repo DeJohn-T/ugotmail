@@ -60,8 +60,8 @@ body.done .bg::after { background: rgba(18,3,4,.66); }
   animation: drift 140s linear infinite; }
 .drift-col span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @keyframes drift { from { transform: translateY(0); } to { transform: translateY(-50%); } }
-body.past .drift, body.reading .drift { opacity: .3; }
-body.done .drift { opacity: .22; }
+body.reading .drift { opacity: .3; }
+body.past .drift, body.done .drift { opacity: .2; }
 
 main { position: relative; z-index: 2; }
 section { padding: 0 var(--pad); }
