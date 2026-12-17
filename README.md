@@ -6,6 +6,8 @@ Built in 2025 as "iCloud Mail Cleaner". Rebuilt in 2026.
 
 ## Try it without an inbox
 
+Live at https://ugotmail.vercel.app
+
 `site/` is a page that runs anywhere, with no server and no key. It plays back a made-up inbox of 99 emails that Claude Haiku 5.5 read once, with the same rules the real tool uses. Every answer on it is Claude's own, mistakes included. Ten close calls are hidden in it on purpose, and you can flip any answer.
 
 ```
@@ -47,11 +49,12 @@ There is also a command line version: `.venv/bin/python cleaner.py` (a dry run t
 | `cleaner.py` | Reading the inbox, the prompt, the safety rules, moving to Trash. Also the command line version. |
 | `web_app.py` | Serves `site/` on your computer and adds the parts that touch a real inbox. |
 | `site/index.html` | The one page, used by both the demo and the real thing. |
-| `site/sample-inbox.json` | The made-up inbox. Every sender, store and person in it is invented. |
+| `site/sample-inbox.json` | The made-up inbox. Every sender, store and person in it is invented, and every address ends in `.example`, a name no real company can own. |
 | `site/sample.json` | That inbox with Claude's answers, as the page plays them back. |
 | `records/sample-replies.json` | Claude's raw replies for the sample, word for word. |
 | `scripts/make_sample_inbox.py` | Builds the made-up inbox. |
 | `scripts/record_sample.py` | Has Claude read it once and saves what it said (`--cli` goes through Claude Code instead of the API). |
+| `scripts/deploy.sh` | Puts `site/index.html` and `site/sample.json` online at ugotmail.vercel.app. |
 
 ## Tests
 
