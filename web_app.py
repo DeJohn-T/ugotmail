@@ -18,14 +18,14 @@ from cleaner import (
     BATCH_SIZE,
     DEFAULT_CHECKPOINT_PATH,
     checkpoint_config,
+    cleanable,
     connect,
-    decode_str,
     find_trash_folder,
+    iter_folder_headers,
     list_folders,
     load_checkpoint,
     move_to_trash,
     new_checkpoint,
-    parse_date,
     save_checkpoint,
     triage_batch,
 )
@@ -33,7 +33,16 @@ from cleaner import (
 load_dotenv()
 
 SITE = Path(__file__).resolve().parent / "site"
+PORT = 5002
 app = Flask(__name__, static_folder=None)
+
+
+@app.before_request
+def only_this_computer():
+    """Answer only to 127.0.0.1 and localhost. A web page can point its own domain at 127.0.0.1
+    (DNS rebinding) and call this app from your browser; its requests arrive under that domain's name."""
+    if request.host not in {f"127.0.0.1:{PORT}", f"localhost:{PORT}"}:
+        return jsonify({"error": f"This only answers at http://127.0.0.1:{PORT}"}), 403
 
 # ── Global run state ──────────────────────────────────────────────────────────
 _run = {
@@ -51,58 +60,9 @@ def _emit(q, event_type, **kwargs):
         q.put({"type": event_type, **kwargs})
 
 
-def _fetch_chunk(imap, folder, msg_ids):
-    try:
-        data = imap.fetch(
-            msg_ids,
-            ["ENVELOPE", "FLAGS", "RFC822.SIZE",
-             "BODY.PEEK[HEADER.FIELDS (LIST-UNSUBSCRIBE)]"],
-        )
-    except Exception:
-        return []
-
-    emails = []
-    for uid, msg_data in data.items():
-        env = msg_data.get(b"ENVELOPE")
-        if not env:
-            continue
-
-        subject = decode_str(env.subject) if env.subject else "(no subject)"
-        sender = ""
-        if env.from_:
-            addr = env.from_[0]
-            name = decode_str(addr.name) if addr.name else ""
-            mailbox = addr.mailbox.decode() if isinstance(addr.mailbox, bytes) else (addr.mailbox or "")
-            host = addr.host.decode() if isinstance(addr.host, bytes) else (addr.host or "")
-            sender = f"{name} <{mailbox}@{host}>".strip()
-
-        date_obj = None
-        if env.date:
-            raw = env.date.decode() if isinstance(env.date, bytes) else env.date
-            date_obj = parse_date(raw)
-
-        flags = msg_data.get(b"FLAGS", ())
-        is_read = b"\\Seen" in flags
-        size = msg_data.get(b"RFC822.SIZE", 0)
-        has_unsub = bool(msg_data.get(b"BODY[HEADER.FIELDS (LIST-UNSUBSCRIBE)]", b"").strip())
-
-        emails.append({
-            "uid": uid,
-            "folder": folder,
-            "subject": subject[:120],
-            "sender": sender[:100],
-            "date": date_obj.isoformat() if date_obj else None,
-            "is_read": is_read,
-            "size_kb": round(size / 1024, 1),
-            "has_unsub_header": has_unsub,
-        })
-    return emails
-
-
 def _run_cleaner(email, password, folders, checkpoint_path, event_queue):
     try:
-        api_key = os.getenv("ANTHROPIC_API_KEY")
-        claude = anthropic.Anthropic(api_key=api_key)
+        claude = anthropic.Anthropic()  # ANTHROPIC_API_KEY from .env, or a sign-in from `ant auth login`
         imap = connect(email, password)
 
         run_cfg = checkpoint_config(None, None, folders)
@@ -118,18 +78,11 @@ def _run_cleaner(email, password, folders, checkpoint_path, event_queue):
                     _emit(event_queue, "fetch_skip", folder=folder, count=sum(1 for e in all_emails if e["folder"] == folder))
                     continue
 
-                imap.select_folder(folder, readonly=True)
-                msg_ids = imap.search(["ALL"])
-                total = len(msg_ids)
-                _emit(event_queue, "fetch_start", folder=folder, total=total)
-
+                _emit(event_queue, "fetch_start", folder=folder)
                 folder_emails = []
-                chunk_size = 200
-                for i in range(0, total, chunk_size):
-                    chunk = msg_ids[i:i + chunk_size]
-                    batch = _fetch_chunk(imap, folder, chunk)
-                    folder_emails.extend(batch)
-                    _emit(event_queue, "fetch_progress", folder=folder, done=min(i + chunk_size, total), total=total)
+                for done, total, chunk in iter_folder_headers(imap, folder):
+                    folder_emails.extend(chunk)
+                    _emit(event_queue, "fetch_progress", folder=folder, done=done, total=total)
 
                 all_emails.extend(folder_emails)
                 checkpoint["emails"] = all_emails
@@ -208,11 +161,9 @@ def get_folders():
     password = data.get("password") or os.getenv("ICLOUD_APP_PASSWORD")
     try:
         imap = connect(email, password)
-        all_folders = list_folders(imap)
+        folders = cleanable(list_folders(imap))
         imap.logout()
-        skip = ["sent", "draft", "trash", "deleted", "junk", "spam", "archive"]
-        clean = [f for f in all_folders if not any(k in f.lower() for k in skip)]
-        return jsonify({"folders": clean})
+        return jsonify({"folders": folders})
     except Exception as e:
         return jsonify({"error": str(e)}), 400
 
@@ -331,4 +282,4 @@ def delete_emails():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5002, debug=False)  # this computer only
+    app.run(host="127.0.0.1", port=PORT, debug=False)  # this computer only

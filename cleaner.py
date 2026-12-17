@@ -24,7 +24,6 @@ from imapclient import IMAPClient
 from rich.console import Console
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, TaskProgressColumn
 from rich.table import Table
-from rich import print as rprint
 
 load_dotenv()
 
@@ -33,6 +32,8 @@ ICLOUD_PORT = 993
 BATCH_SIZE = 75  # emails per Claude call
 CHECKPOINT_VERSION = 1
 DEFAULT_CHECKPOINT_PATH = ".cleaner-checkpoint.json"
+SKIP_FOLDER_WORDS = ("sent", "draft", "trash", "deleted", "junk", "spam", "archive")
+HEADER_ITEMS = ["ENVELOPE", "FLAGS", "RFC822.SIZE", "BODY.PEEK[HEADER.FIELDS (LIST-UNSUBSCRIBE)]"]
 
 console = Console()
 
@@ -150,72 +151,77 @@ def connect(email, password):
 
 
 def list_folders(client):
-    folders = []
-    for flags, delimiter, name in client.list_folders():
-        folders.append(name)
-    return folders
+    return [name for _flags, _delimiter, name in client.list_folders()]
+
+
+def cleanable(folders):
+    """Folders worth cleaning: everything but sent, drafts, trash, junk and archive."""
+    return [f for f in folders if not any(word in f.lower() for word in SKIP_FOLDER_WORDS)]
+
+
+def parse_headers(folder, data, uidvalidity=None):
+    """Turn one IMAP fetch into email dicts. Only headers: the message itself is never downloaded."""
+    emails = []
+    for uid, msg_data in data.items():
+        env = msg_data.get(b"ENVELOPE")
+        if not env:
+            continue
+
+        subject = decode_str(env.subject) if env.subject else "(no subject)"
+        sender = ""
+        if env.from_:
+            addr = env.from_[0]
+            name = decode_str(addr.name) if addr.name else ""
+            mailbox = addr.mailbox.decode() if isinstance(addr.mailbox, bytes) else (addr.mailbox or "")
+            host = addr.host.decode() if isinstance(addr.host, bytes) else (addr.host or "")
+            sender = f"{name} <{mailbox}@{host}>".strip()
+
+        date_obj = None
+        if env.date:
+            raw = env.date.decode() if isinstance(env.date, bytes) else env.date
+            date_obj = parse_date(raw)
+
+        size = msg_data.get(b"RFC822.SIZE", 0)
+        emails.append({
+            "uid": uid,
+            "folder": folder,
+            # A folder's UIDs only mean the same emails while this stamp stays the same.
+            "uidvalidity": uidvalidity,
+            "subject": subject[:120],
+            "sender": sender[:100],
+            "date": date_obj.isoformat() if date_obj else None,
+            "is_read": b"\\Seen" in msg_data.get(b"FLAGS", ()),
+            "size_kb": round(size / 1024, 1),
+            "has_unsub_header": bool(msg_data.get(b"BODY[HEADER.FIELDS (LIST-UNSUBSCRIBE)]", b"").strip()),
+        })
+    return emails
+
+
+def iter_folder_headers(client, folder, chunk_size=200):
+    """Read one folder's headers a chunk at a time. Yields (done, total, emails) after each chunk."""
+    info = client.select_folder(folder, readonly=True)
+    uidvalidity = info.get(b"UIDVALIDITY")
+    msg_ids = client.search(["ALL"])
+    total = len(msg_ids)
+    for i in range(0, total, chunk_size):
+        chunk = msg_ids[i : i + chunk_size]
+        try:
+            data = client.fetch(chunk, HEADER_ITEMS)
+        except Exception as e:
+            console.print(f"[yellow]Could not read {len(chunk)} emails in {folder}: {e}[/yellow]")
+            data = {}
+        yield min(i + chunk_size, total), total, parse_headers(folder, data, uidvalidity)
 
 
 def fetch_headers_for_folder(client, folder, progress=None, task=None):
-    try:
-        client.select_folder(folder, readonly=True)
-    except Exception as e:
-        return []
-
-    msg_ids = client.search(["ALL"])
-    if not msg_ids:
-        return []
-
-    if progress and task is not None:
-        progress.update(task, total=len(msg_ids))
-
     emails = []
-    chunk_size = 200
-    for i in range(0, len(msg_ids), chunk_size):
-        chunk = msg_ids[i : i + chunk_size]
-        try:
-            data = client.fetch(chunk, ["ENVELOPE", "FLAGS", "RFC822.SIZE", "BODY.PEEK[HEADER.FIELDS (LIST-UNSUBSCRIBE)]"])
-        except Exception:
-            continue
-
-        for uid, msg_data in data.items():
-            env = msg_data.get(b"ENVELOPE")
-            if not env:
-                continue
-
-            subject = decode_str(env.subject) if env.subject else "(no subject)"
-            sender = ""
-            if env.from_:
-                addr = env.from_[0]
-                name = decode_str(addr.name) if addr.name else ""
-                mailbox = addr.mailbox.decode() if isinstance(addr.mailbox, bytes) else (addr.mailbox or "")
-                host = addr.host.decode() if isinstance(addr.host, bytes) else (addr.host or "")
-                sender = f"{name} <{mailbox}@{host}>".strip()
-
-            date_obj = None
-            if env.date:
-                raw = env.date.decode() if isinstance(env.date, bytes) else env.date
-                date_obj = parse_date(raw)
-
-            flags = msg_data.get(b"FLAGS", ())
-            is_read = b"\\Seen" in flags
-            size = msg_data.get(b"RFC822.SIZE", 0)
-            has_unsub = bool(msg_data.get(b"BODY[HEADER.FIELDS (LIST-UNSUBSCRIBE)]", b"").strip())
-
-            emails.append({
-                "uid": uid,
-                "folder": folder,
-                "subject": subject[:120],
-                "sender": sender[:100],
-                "date": date_obj.isoformat() if date_obj else None,
-                "is_read": is_read,
-                "size_kb": round(size / 1024, 1),
-                "has_unsub_header": has_unsub,
-            })
-
-        if progress and task is not None:
-            progress.advance(task, len(chunk))
-
+    try:
+        for done, total, chunk in iter_folder_headers(client, folder):
+            emails.extend(chunk)
+            if progress and task is not None:
+                progress.update(task, total=total, completed=done)
+    except Exception as e:
+        console.print(f"[yellow]Could not open {folder}: {e}[/yellow]")
     return emails
 
 
@@ -274,19 +280,20 @@ def parse_triage_reply(text: str, emails: list[dict]) -> list[dict]:
     except (json.JSONDecodeError, ValueError):
         decisions = [{"uid": e["uid"], "action": "KEEP", "reason": "parse error"} for e in emails]
 
-    answered = {}
+    answered = {}  # keyed by text, so a uid sent back as "12" still matches 12
     for d in decisions:
-        if isinstance(d, dict) and d.get("uid") not in answered:
-            answered[d.get("uid")] = d
+        if isinstance(d, dict) and str(d.get("uid")) not in answered:
+            answered[str(d.get("uid"))] = d
 
     results = []
     for e in emails:
-        d = answered.get(e["uid"])
+        d = answered.get(str(e["uid"]))
         action = "DELETE" if d and str(d.get("action", "")).upper() == "DELETE" else "KEEP"
         reason = (d.get("reason") or "") if d else "no answer"
         results.append({
             "uid": e["uid"],
             "folder": e["folder"],
+            "uidvalidity": e.get("uidvalidity"),
             "action": action,
             "reason": reason,
             "sender": e["sender"],
@@ -311,7 +318,7 @@ def triage_batch(client: anthropic.Anthropic, emails: list[dict]) -> list[dict]:
 
 
 def find_trash_folder(client):
-    for flags, delimiter, name in client.list_folders():
+    for _flags, _delimiter, name in client.list_folders():
         lower = name.lower()
         if "trash" in lower or "deleted" in lower:
             return name
@@ -319,23 +326,24 @@ def find_trash_folder(client):
 
 
 def move_to_trash(imap_client, decisions_by_folder, trash_folder, dry_run=True):
-    total = sum(len(v) for v in decisions_by_folder.values())
+    """Move each folder's picks to Trash. Returns how many moved.
+    A folder whose UIDs were reset since it was read is skipped: the same numbers could be other emails now."""
     moved = 0
-
     for folder, items in decisions_by_folder.items():
         if not items:
             continue
-        uids = [d["uid"] for d in items]
         if dry_run:
-            moved += len(uids)
+            moved += len(items)
             continue
         try:
-            imap_client.select_folder(folder)
-            imap_client.move(uids, trash_folder)
-            moved += len(uids)
+            current = imap_client.select_folder(folder).get(b"UIDVALIDITY")
+            if any(d.get("uidvalidity") not in (None, current) for d in items):
+                console.print(f"[red]Skipped {folder}: its email numbers changed since it was read. Run it again.[/red]")
+                continue
+            imap_client.move([d["uid"] for d in items], trash_folder)
+            moved += len(items)
         except Exception as e:
             console.print(f"[red]Error moving from {folder}: {e}[/red]")
-
     return moved
 
 
@@ -350,10 +358,13 @@ def main():
 
     email_addr = os.getenv("ICLOUD_EMAIL")
     app_password = os.getenv("ICLOUD_APP_PASSWORD")
-    api_key = os.getenv("ANTHROPIC_API_KEY")
-
-    if not all([email_addr, app_password, api_key]):
-        console.print("[red]Missing credentials. Copy .env.example to .env and fill it in.[/red]")
+    if not (email_addr and app_password):
+        console.print("[red]Missing the iCloud login. Copy .env.example to .env and fill in ICLOUD_EMAIL and ICLOUD_APP_PASSWORD.[/red]")
+        sys.exit(1)
+    try:
+        claude = anthropic.Anthropic()  # ANTHROPIC_API_KEY from .env, or a sign-in from `ant auth login`
+    except anthropic.AnthropicError as e:
+        console.print(f"[red]No way to reach Claude yet: run `ant auth login`, or put ANTHROPIC_API_KEY in .env. ({e})[/red]")
         sys.exit(1)
 
     mode_label = "[bold red]LIVE DELETE[/bold red]" if args.delete else "[bold yellow]DRY RUN[/bold yellow]"
@@ -361,18 +372,12 @@ def main():
 
     console.print(f"Connecting to {ICLOUD_HOST}...")
     imap = connect(email_addr, app_password)
-    claude = anthropic.Anthropic(api_key=api_key)
 
     folders = list_folders(imap)
-    # Skip sent, drafts, trash and junk: only clean folders worth cleaning
-    skip_keywords = ["sent", "draft", "trash", "deleted", "junk", "spam", "archive"]
     if args.folder:
         target_folders = [f for f in folders if f.lower() == args.folder.lower()]
     else:
-        target_folders = [
-            f for f in folders
-            if not any(k in f.lower() for k in skip_keywords)
-        ]
+        target_folders = cleanable(folders)
 
     console.print(f"Folders to scan: {', '.join(target_folders)}\n")
 

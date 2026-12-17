@@ -29,25 +29,39 @@ class RouteTests(unittest.TestCase):
         self.client = web_app.app.test_client()
         web_app._run["decisions"] = []
 
+    # the app only answers at its own address, so the tests call it there
+    def get(self, path, **kw):
+        return self.client.get(path, base_url="http://127.0.0.1:5002", **kw)
+
+    def post(self, path, **kw):
+        return self.client.post(path, base_url="http://127.0.0.1:5002", **kw)
+
     def test_serves_the_same_page_as_the_website(self):
-        r = self.client.get("/")
+        r = self.get("/")
         self.assertEqual(r.status_code, 200)
         self.assertIn(b"You Got", r.data)
-        self.assertEqual(self.client.get("/sample.json").status_code, 200)
+        self.assertEqual(self.get("/sample.json").status_code, 200)
         # the background video has to come in pieces, or Safari will not play it
-        part = self.client.get("/bg.mp4", headers={"Range": "bytes=0-99"})
+        part = self.get("/bg.mp4", headers={"Range": "bytes=0-99"})
         self.assertEqual(part.status_code, 206)
         self.assertEqual(len(part.data), 100)
 
     def test_says_it_is_local(self):
-        self.assertEqual(self.client.get("/api/mode").get_json(), {"mode": "local"})
+        self.assertEqual(self.get("/api/mode").get_json(), {"mode": "local"})
 
     def test_delete_with_nothing_to_move_does_not_touch_mail(self):
-        r = self.client.post("/api/delete", json={"trash": [{"uid": 1, "folder": "INBOX"}]})
+        r = self.post("/api/delete", json={"trash": [{"uid": 1, "folder": "INBOX"}]})
         self.assertEqual(r.status_code, 400)
 
+    def test_refuses_a_page_that_points_its_own_name_at_this_computer(self):
+        # a website can point its own domain at 127.0.0.1 and call this app from your browser
+        for path in ("/api/results", "/api/mode", "/"):
+            r = self.client.get(path, headers={"Host": "evil.example:5002"})
+            self.assertEqual(r.status_code, 403, path)
+        self.assertEqual(self.client.get("/api/mode", headers={"Host": "localhost:5002"}).status_code, 200)
+
     def test_no_path_tricks(self):
-        self.assertEqual(self.client.get("/../cleaner.py").status_code, 404)
+        self.assertEqual(self.get("/../cleaner.py").status_code, 404)
 
 
 if __name__ == "__main__":
